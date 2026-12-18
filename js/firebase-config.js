@@ -1,0 +1,18 @@
+/* Kitchen-Cute's Firebase project — paste your web app config here.
+ *
+ * Firebase console → your Kitchen-Cute project → Project settings (gear) → General →
+ * "Your apps" → Web app → SDK setup and configuration → Config.
+ *
+ * These values are NOT secrets: they only say which Firebase project to talk to,
+ * and are safe in a public repo. Your data is protected by the rules in
+ * firestore.rules (each person can read and write only their own data).
+ * Leave apiKey empty and Kitchen-Cute offers only "Try with sample data".
+ */
+window.KC_FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
