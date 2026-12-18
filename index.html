@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kitchen-Cute — Grocery price compare</title>
+  <meta name="description" content="Write your grocery list once, compare prices across BigBasket, DMart Ready, Amazon, Flipkart and JioMart, pick the best deal per item, and let Claude fill each site's cart.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="gated">
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>Kitchen-Cute</h1>
+      <div class="acct" id="acct"></div>
+    </div>
+    <p>Write your grocery list once. Claude checks every grocery site you use, you pick where each item is cheapest, and Claude puts your picks into each site's cart.</p>
+    <div class="steps">
+      <div class="step" id="s1"><b>Your list</b><span>Empty</span></div>
+      <div class="step" id="s2"><b>Prices</b><span>Not checked</span></div>
+      <div class="step" id="s3"><b>Your picks</b><span>Not submitted</span></div>
+      <div class="step" id="s4"><b>Carts</b><span>Not started</span></div>
+    </div>
+    <nav aria-label="Sections"><a href="#list">List</a><a href="#compare">Compare &amp; pick</a><a href="#carts">Carts</a><a href="#sites">Sites &amp; pincode</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Sign-in screen (js/cloud.js). Nothing is shown or saved until you sign in or try sample data. -->
+  <section id="gate" class="gate">
+    <h2>Your grocery list, in your own account</h2>
+    <p class="lead">Sign in with Google to keep your list, picks and cart status in Kitchen-Cute's Firebase database, where only you can read them. Or look around with sample data first.</p>
+    <div class="bar">
+      <button type="button" class="btn pri" id="gSignin">Sign in with Google</button>
+      <button type="button" class="btn" id="gDemo">Try with sample data</button>
+    </div>
+    <p class="mut" id="gNote"></p>
+    <p class="gstat" id="gStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <p class="flash" id="demoBar" hidden>Sample data. Nothing is saved. <button type="button" class="link" id="demoSignin">Sign in to use your own list</button></p>
+  <p class="flash" id="load" hidden>Loading your saved list…</p>
+  <p class="flash" id="msg" role="status" hidden></p>
+
+  <section class="view" id="v-list" hidden>
+    <h2>Your grocery list</h2>
+    <p class="lead">Put brand and pack size in the name when they matter (for example “Amul Taaza milk 1 L”). Qty is how many packs go in the cart.</p>
+    <form id="addf" autocomplete="off">
+      <label for="nName">Item<input id="nName" placeholder="e.g. Aashirvaad atta 5 kg" maxlength="120"></label>
+      <label for="nQty">Qty<input id="nQty" type="number" min="1" max="99" value="1" inputmode="numeric"></label>
+      <button class="btn pri">Add</button>
+    </form>
+    <details><summary>Paste a whole list</summary>
+      <label for="paste" class="mut small">One item per line. “x2” at the end, or a number at the start, sets the qty.</label>
+      <textarea id="paste" rows="5" placeholder="Amul Taaza milk 1 L x 2&#10;Eggs 12 pcs&#10;3 Maggi noodles 70 g&#10;Toor dal 1 kg"></textarea>
+      <button type="button" class="btn" id="pasteBtn">Add these</button>
+    </details>
+    <ul id="items"></ul>
+    <div class="bar"><button type="button" class="btn pri" id="askPrices">Check prices</button><button type="button" class="btn" id="clearBtn">Clear list</button><span class="mut" id="listNote"></span></div>
+    <div class="handoff" id="h1" hidden>
+      <p><b>Your list is ready for a price check.</b> Copy this to Claude. Claude checks each site, then saves the prices straight into this page when it can reach it in the Claude desktop app's browser, or replies with results for you to paste below.</p>
+      <pre class="ask" id="ask1"></pre>
+      <button type="button" class="btn" data-a="copy" data-id="ask1">Copy for Claude</button>
+      <details class="paste-in"><summary>Paste Claude's results</summary>
+        <textarea id="inP" rows="4" placeholder="Paste Claude's reply here"></textarea>
+        <button type="button" class="btn" data-a="apply" data-id="inP">Use these prices</button>
+      </details>
+    </div>
+  </section>
+
+  <section class="view" id="v-compare" hidden>
+    <h2>Compare &amp; pick</h2>
+    <p class="lead">Each item starts on its best price. Change any pick, or tap a site below to buy everything you can from that one site and pay fewer delivery fees.</p>
+    <div id="cmp"></div>
+  </section>
+
+  <section class="view" id="v-carts" hidden>
+    <h2>Carts</h2>
+    <p class="lead">Claude adds your submitted picks to each site's cart. It never checks out or pays; you review and order on each site.</p>
+    <div id="carts"></div>
+    <div class="handoff" id="h2" hidden>
+      <p><b>Your final list is submitted.</b> Copy this to Claude. Claude adds each item to its site's cart in the Claude desktop app's browser, then saves the result here or replies with it for you to paste below.</p>
+      <pre class="ask" id="ask2"></pre>
+      <button type="button" class="btn" data-a="copy" data-id="ask2">Copy for Claude</button>
+      <details class="paste-in"><summary>Paste Claude's cart results</summary>
+        <textarea id="inC" rows="4" placeholder="Paste Claude's reply here"></textarea>
+        <button type="button" class="btn" data-a="apply" data-id="inC">Use these results</button>
+      </details>
+    </div>
+  </section>
+
+  <section class="view" id="v-sites" hidden>
+    <h2>Sites &amp; pincode</h2>
+    <p class="lead">Prices, stock and delivery change by location, so Claude searches each site at this pincode. Sign in to each shopping site once in the Claude desktop app's browser so Claude can fill your carts.</p>
+    <label id="pinf" for="pincode">Delivery pincode<input id="pincode" inputmode="numeric" maxlength="6" placeholder="e.g. 560001"></label>
+    <ul id="sitelist"></ul>
+    <h3 class="sub">Add another site</h3>
+    <form id="addsite" autocomplete="off">
+      <label for="sName">Name<input id="sName" maxlength="40" placeholder="e.g. Nature's Basket"></label>
+      <label for="sUrl">Web address<input id="sUrl" maxlength="200" placeholder="e.g. naturesbasket.co.in"></label>
+      <button class="btn">Add site</button>
+    </form>
+  </section>
+</main>
+
+<footer class="wrap mut small">Kitchen-Cute never checks out or pays. <a href="https://github.com/ToysRLife/Kitchen-Cute">Source on GitHub</a></footer>
+
+<script src="js/sample-data.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

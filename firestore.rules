@@ -1,0 +1,17 @@
+rules_version = '2';
+
+// Kitchen-Cute: each signed-in person can read and write only their own data.
+//   users/{uid}/data/settings   pincode + grocery sites
+//   users/{uid}/data/list       grocery list and picks
+//   users/{uid}/data/prices     prices Claude found
+//   users/{uid}/data/orders     the submitted final list
+//   users/{uid}/data/carts      what Claude added to each cart
+// Everything else is closed.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/data/{doc} {
+      allow read, write: if request.auth != null && request.auth.uid == uid
+        && doc in ['settings', 'list', 'prices', 'orders', 'carts'];
+    }
+  }
+}
